@@ -21,11 +21,11 @@
         ORDER BY city
     </select>
 
-    <!-- 统计某月各地市培训次数（累加recordCount） -->
+    <!-- 统计某月各地市培训覆盖人次（累加training_person_count） -->
     <select id="countTrainingByCity" resultType="java.util.Map">
         SELECT 
             city,
-            SUM(record_count) as count
+            SUM(training_person_count) as count
         FROM t_training_report
         WHERE report_month = #{month}
         GROUP BY city

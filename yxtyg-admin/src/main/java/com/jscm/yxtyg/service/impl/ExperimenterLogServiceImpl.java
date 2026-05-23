@@ -10,6 +10,7 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -90,6 +91,7 @@ public class ExperimenterLogServiceImpl extends ServiceImpl<ExperimenterLogMappe
     public void logBatchAdd(List<Experimenter> experimenters, String operator) {
         log.info("记录批量新增日志：共{}条", experimenters.size());
         
+        List<ExperimenterLog> logs = new ArrayList<>();
         for (Experimenter experimenter : experimenters) {
             ExperimenterLog logEntity = new ExperimenterLog();
             logEntity.setOperationType("批量新增");
@@ -104,8 +106,10 @@ public class ExperimenterLogServiceImpl extends ServiceImpl<ExperimenterLogMappe
             logEntity.setRemark(experimenter.getRemark());
             logEntity.setIsContact(experimenter.getIsContact());
             logEntity.setDetail(String.format("批量新增体验官：%s（%s，%s）", experimenter.getName(), experimenter.getCity(), experimenter.getPhone()));
-            
-            this.save(logEntity);
+            logs.add(logEntity);
+        }
+        if (!logs.isEmpty()) {
+            this.saveBatch(logs);
         }
     }
 
@@ -114,6 +118,7 @@ public class ExperimenterLogServiceImpl extends ServiceImpl<ExperimenterLogMappe
     public void logBatchDelete(List<Experimenter> experimenters, String operator) {
         log.info("记录批量删除日志：共{}条", experimenters.size());
         
+        List<ExperimenterLog> logs = new ArrayList<>();
         for (Experimenter experimenter : experimenters) {
             ExperimenterLog logEntity = new ExperimenterLog();
             logEntity.setOperationType("批量删除");
@@ -128,8 +133,10 @@ public class ExperimenterLogServiceImpl extends ServiceImpl<ExperimenterLogMappe
             logEntity.setRemark(experimenter.getRemark());
             logEntity.setIsContact(experimenter.getIsContact());
             logEntity.setDetail(String.format("批量删除体验官：%s（%s，%s）", experimenter.getName(), experimenter.getCity(), experimenter.getPhone()));
-            
-            this.save(logEntity);
+            logs.add(logEntity);
+        }
+        if (!logs.isEmpty()) {
+            this.saveBatch(logs);
         }
     }
 

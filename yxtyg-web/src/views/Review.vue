@@ -259,6 +259,8 @@ export default {
               this.$message.success('操作成功')
               this.dialogVisible = false
               this.loadData()
+            } else {
+              this.$message.error(res.message || '操作失败')
             }
           })
         }
@@ -272,9 +274,11 @@ export default {
           if (res.code === 200) {
             this.$message.success('删除成功')
             this.loadData()
+          } else {
+            this.$message.error(res.message || '操作失败')
           }
         })
-      })
+      }).catch(() => {})
     },
     addParticipant() {
       this.form.participantList.push({ name: '', city: '' })
@@ -283,13 +287,11 @@ export default {
       this.form.participantList.splice(index, 1)
     },
     handleExport() {
-      // 过滤空值参数
+      // 过滤空值参数（导出由后端直接list全量，前端无需传size）
       const params = {}
       if (this.queryParams.meetingTimeStart) params.meetingTimeStart = this.queryParams.meetingTimeStart
       if (this.queryParams.meetingTimeEnd) params.meetingTimeEnd = this.queryParams.meetingTimeEnd
       if (this.queryParams.participantName) params.participantName = this.queryParams.participantName
-      params.current = 1
-      params.size = 99999
       window.open(`/api/review/export?${new URLSearchParams(params).toString()}`)
     },
     showAiDialog() {

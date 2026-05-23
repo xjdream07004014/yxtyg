@@ -51,3 +51,11 @@ export function batchDeleteWorkOrder(ids) {
     data: ids
   })
 }
+
+// 获取工单状态选项
+export function getStatusOptions() {
+  return request({
+    url: '/workorder/statusOptions',
+    method: 'get'
+  })
+}

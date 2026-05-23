@@ -14,6 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -61,9 +62,13 @@ public class TrainingReportController {
      * 获取上报详情
      */
     @GetMapping("/report/detail/{id}")
-    public Result<TrainingReportDetailVO> detail(@PathVariable Long id) {
+    public ResponseEntity<Result<TrainingReportDetailVO>> detail(@PathVariable Long id) {
         log.info("收到获取转培上报详情请求，ID：{}", id);
-        return Result.success(trainingReportService.getDetail(id));
+        TrainingReportDetailVO detail = trainingReportService.getDetail(id);
+        if (detail == null) {
+            return ResponseEntity.ok(Result.error(404, "转培上报记录不存在"));
+        }
+        return ResponseEntity.ok(Result.success(detail));
     }
 
     /**

@@ -9,8 +9,12 @@ import com.jscm.yxtyg.entity.Experimenter;
 import com.jscm.yxtyg.service.ExperimenterService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+
+import javax.validation.Valid;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -20,6 +24,7 @@ import java.util.List;
  * 体验官控制器
  */
 @Slf4j
+@Validated
 @RestController
 @RequestMapping("/api/experimenter")
 public class ExperimenterController {
@@ -57,16 +62,20 @@ public class ExperimenterController {
      * 根据ID获取体验官
      */
     @GetMapping("/{id}")
-    public Result<Experimenter> getById(@PathVariable Long id) {
+    public ResponseEntity<Result<Experimenter>> getById(@PathVariable Long id) {
         log.info("收到获取体验官详情请求，ID：{}", id);
-        return Result.success(experimenterService.getById(id));
+        Experimenter experimenter = experimenterService.getById(id);
+        if (experimenter == null) {
+            return ResponseEntity.ok(Result.error(404, "体验官不存在"));
+        }
+        return ResponseEntity.ok(Result.success(experimenter));
     }
 
     /**
      * 新增体验官
      */
     @PostMapping("/add")
-    public Result<Void> add(@RequestBody Experimenter experimenter, HttpServletRequest request) {
+    public Result<Void> add(@Valid @RequestBody Experimenter experimenter, HttpServletRequest request) {
         log.info("收到新增体验官请求：{}", experimenter);
         if (experimenter.getIsContact() == null) {
             experimenter.setIsContact(0);
@@ -80,7 +89,7 @@ public class ExperimenterController {
      * 更新体验官
      */
     @PutMapping("/update")
-    public Result<Void> update(@RequestBody Experimenter experimenter, HttpServletRequest request) {
+    public Result<Void> update(@Valid @RequestBody Experimenter experimenter, HttpServletRequest request) {
         log.info("收到更新体验官请求：{}", experimenter);
         experimenterService.saveExperimenter(experimenter, getOperator(request));
         log.info("更新体验官成功，ID：{}", experimenter.getId());

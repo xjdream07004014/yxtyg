@@ -467,6 +467,8 @@ export default {
               this.$message.success('操作成功')
               this.dialogVisible = false
               this.loadData()
+            } else {
+              this.$message.error(res.message || '操作失败')
             }
           }).finally(() => {
             this.submitLoading = false
@@ -482,7 +484,7 @@ export default {
           this.$message.success('删除成功')
           this.loadData()
         })
-      })
+      }).catch(() => {})
     },
     addRecord() {
       this.form.records.push(this.createEmptyRecord())

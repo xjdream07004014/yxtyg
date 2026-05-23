@@ -22,4 +22,14 @@ public interface ReviewMeetingService extends IService<ReviewMeeting> {
      */
     void exportExcel(ReviewMeetingQueryDTO queryDTO, HttpServletResponse response);
 
+    /**
+     * 保存会议纪要（新增/更新，含校验）
+     */
+    void saveMeeting(ReviewMeeting reviewMeeting);
+
+    /**
+     * 删除会议纪要（含存在性校验）
+     */
+    void deleteMeeting(Long id);
+
 }

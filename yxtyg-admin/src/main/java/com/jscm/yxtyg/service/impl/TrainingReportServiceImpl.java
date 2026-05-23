@@ -222,7 +222,12 @@ public class TrainingReportServiceImpl extends ServiceImpl<TrainingReportMapper,
                 // Base64转二进制
                 if (StringUtils.hasText(recordDTO.getScreenshotBase64())) {
                     // 有新上传的图片
-                    record.setScreenshot(Base64.getDecoder().decode(recordDTO.getScreenshotBase64()));
+                    try {
+                        record.setScreenshot(Base64.getDecoder().decode(recordDTO.getScreenshotBase64()));
+                    } catch (IllegalArgumentException e) {
+                        log.warn("培训截图Base64解码失败：{}", recordDTO.getScreenshotName());
+                        throw new BusinessException(400, "培训截图格式不正确，请重新上传");
+                    }
                 } else if (recordDTO.getId() != null && Boolean.TRUE.equals(recordDTO.getHasScreenshot())) {
                     // 编辑模式：有记录ID且原来有图片，但没有新上传图片，从缓存中获取原有图片保留
                     TrainingRecord existingRecord = existingRecordsMap.get(recordDTO.getId());

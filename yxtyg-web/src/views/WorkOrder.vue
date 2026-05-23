@@ -145,7 +145,7 @@
 </template>
 
 <script>
-import { getWorkOrderList, getWorkOrderDetail, deleteWorkOrder, batchDeleteWorkOrder } from '@/api/workorder'
+import { getWorkOrderList, getWorkOrderDetail, deleteWorkOrder, batchDeleteWorkOrder, getStatusOptions } from '@/api/workorder'
 
 export default {
   name: 'WorkOrder',
@@ -177,15 +177,13 @@ export default {
   },
   methods: {
     loadStatusOptions() {
-      // 从后端获取去重的状态列表
-      getWorkOrderList({ current: 1, size: 1000 }).then(res => {
-        const statusSet = new Set()
-        res.data.records.forEach(item => {
-          if (item.status) {
-            statusSet.add(item.status)
-          }
-        })
-        this.statusOptions = Array.from(statusSet)
+      // 调用独立接口获取去重的状态列表
+      getStatusOptions().then(res => {
+        if (res.code === 200) {
+          this.statusOptions = res.data || []
+        } else {
+          this.$message.error(res.message || '操作失败')
+        }
       })
     },
     getStatusType(status) {
@@ -236,6 +234,8 @@ export default {
       getWorkOrderDetail(row.id).then(res => {
         if (res.code === 200) {
           this.detailData = res.data
+        } else {
+          this.$message.error(res.message || '操作失败')
         }
       })
     },
@@ -247,9 +247,11 @@ export default {
           if (res.code === 200) {
             this.$message.success('删除成功')
             this.loadData()
+          } else {
+            this.$message.error(res.message || '操作失败')
           }
         })
-      })
+      }).catch(() => {})
     },
     handleBatchDelete() {
       if (this.selectedIds.length === 0) {
@@ -264,9 +266,11 @@ export default {
             this.$message.success('批量删除成功')
             this.selectedIds = []
             this.loadData()
+          } else {
+            this.$message.error(res.message || '操作失败')
           }
         })
-      })
+      }).catch(() => {})
     },
     beforeUpload(file) {
       const isExcel = file.name.endsWith('.xlsx') || file.name.endsWith('.xls')

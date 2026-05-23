@@ -1,5 +1,4 @@
 .DS_Store
-
 .idea/
 .vscode/
 
@@ -9,3 +8,21 @@ yxtyg-admin/target/
 yxtyg-web/node_modules/
 yxtyg-web/dist/
 
+node_modules/
+*.log
+*.pid
+*.class
+screenshots/
+test_import_data.xlsx
+browser-test.js
+browser-test.html
+screenshot.js
+import_test_data.py
+env-manage.bat
+env-manage.sh
+ENV_SETUP.md
+CheckData.java
+InsertOne.java
+InsertTestData.java
+package.json
+package-lock.json

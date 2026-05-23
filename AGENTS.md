@@ -4,6 +4,40 @@
 
 本文件用于约束后续在本仓库内进行的代码阅读、修改、重构和新增功能。除非用户明确要求偏离，否则应默认遵守。
 
+---
+
+## 📚 业务上下文索引（快速查阅）
+
+> 当你需要了解项目背景、业务逻辑或技术架构时，优先查阅以下文档：
+
+### 业务与架构文档
+| 文档 | 路径 | 内容概要 |
+|------|------|----------|
+| **业务背景说明** | `docs/business-context.md` | 项目概述、核心模块（Excel/AI对话/向量检索/数据看板）、技术架构、业务术语 |
+| **环境搭建指南** | `ENV_SETUP.md` | 开发环境安装步骤、服务启动命令、端口配置、常见问题排查 |
+| **前端布局规范** | `docs/frontend-layout-guidelines.md` | 页面布局规范、样式职责边界、组件复用原则 |
+
+### 功能规格说明书（Specs）
+> 按 Superpowers 工作流编写，每个 Spec 包含用户故事、验收标准、接口契约、测试策略、完成定义
+
+| Story | 路径 | 状态 | 内容概要 |
+|-------|------|------|----------|
+| **Story 01: 体验官管理** | `docs/specs/story-01-experimenter-management.md` | ✅ 已实现 | 体验官 CRUD、批量导入导出、接口人标记、操作日志审计 |
+| **Story 02: 需求提单** | `docs/specs/story-02-work-order-management.md` | ✅ 已实现 | 工单分页查询、详情查看、Excel 增量导入、解决方案历史解析、向量同步 |
+| **Story 03: 评审统计** | `docs/specs/story-03-review-meeting-management.md` | ✅ 已实现 | 评审会议纪要 CRUD、与会人员 JSON 管理、AI 辅助识别、Excel 导出 |
+| **Story 04: 转培上报** | `docs/specs/story-04-training-report.md` | ✅ 已实现 | 转培上报主从表 CRUD、截图上传/粘贴/预览、AI 识别培训记录 |
+| **Story 05: 月度看板** | `docs/specs/story-05-dashboard.md` | ✅ 已实现 | 三大指标统计（需求/评审/培训）、达标判定、ECharts 可视化 |
+| **Story 06: 智能推荐与向量检索** | `docs/specs/story-06-smart-recommend-vector-search.md` | ✅ 已实现 | 智能推荐处理人、向量语义搜索、向量库增量同步 |
+| **Story 07: 需求批量导入** | `docs/specs/story-07-workload-import.md` | ✅ 已实现 | Excel 模板下载/导入、数据校验、导入结果反馈 |
+| **Story 08: 状态看板与催办** | `docs/specs/story-08-workload-dashboard-remind.md` | ✅ 已实现 | 需求状态看板、分页查询、催办操作、数据权限隔离 |
+| **Story 09: 最终核定工作量填写** | `docs/specs/story-09-workload-final-fill.md` | ✅ 已实现 | 产品经理填写最终工作量、状态流转、核减自动计算 |
+| **Story 10: 核算与报表导出** | `docs/specs/story-10-workload-calculation-export.md` | ✅ 已实现 | 核减工作量自动核算、核算结果 Excel 导出 |
+| **Story 11: 用户与角色权限** | `docs/specs/story-11-sys-user-role.md` | ✅ 已实现 | 用户 CRUD、三角色配置、请求头身份传递、前端权限控制 |
+
+**一句话项目定位**：yxtyg（一线体验官专项数据分析系统）是一个基于 Spring Boot + Vue 2 + AI（Ollama）的数据管理与分析平台，核心能力包括 Excel 数据处理、AI 智能对话、向量语义检索、数据可视化看板和工作量核定管理。
+
+---
+
 ## 1. 项目结构
 
 - `yxtyg-admin`：Spring Boot 后端

@@ -26,6 +26,13 @@ public interface SolutionHistoryService extends IService<SolutionHistory> {
     void deleteByWorkOrderId(Long workOrderId);
 
     /**
+     * 根据工单ID列表批量删除解决方案历史
+     *
+     * @param workOrderIds 工单ID列表
+     */
+    void deleteByWorkOrderIds(List<Long> workOrderIds);
+
+    /**
      * 批量保存解决方案历史
      *
      * @param list 解决方案历史列表

@@ -34,6 +34,17 @@ public class SolutionHistoryServiceImpl extends ServiceImpl<SolutionHistoryMappe
     }
 
     @Override
+    public void deleteByWorkOrderIds(List<Long> workOrderIds) {
+        if (workOrderIds == null || workOrderIds.isEmpty()) {
+            return;
+        }
+        LambdaQueryWrapper<SolutionHistory> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(SolutionHistory::getWorkOrderId, workOrderIds);
+        this.remove(wrapper);
+        log.debug("批量删除工单{}的解决方案历史", workOrderIds);
+    }
+
+    @Override
     public void saveBatch(List<SolutionHistory> list) {
         if (list != null && !list.isEmpty()) {
             this.saveBatch(list, list.size());

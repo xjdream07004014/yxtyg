@@ -250,6 +250,8 @@ export default {
               this.$message.success('操作成功')
               this.dialogVisible = false
               this.loadData()
+            } else {
+              this.$message.error(res.message || '操作失败')
             }
           })
         }
@@ -263,9 +265,11 @@ export default {
           if (res.code === 200) {
             this.$message.success('删除成功')
             this.loadData()
+          } else {
+            this.$message.error(res.message || '操作失败')
           }
         })
-      })
+      }).catch(() => {})
     },
     handleSelectionChange(selection) {
       this.selectedIds = selection.map(item => item.id)
@@ -283,9 +287,11 @@ export default {
             this.$message.success('批量删除成功')
             this.selectedIds = []
             this.loadData()
+          } else {
+            this.$message.error(res.message || '操作失败')
           }
         })
-      })
+      }).catch(() => {})
     },
     handleSetContact(row) {
       const newStatus = row.isContact === 1 ? 0 : 1
@@ -297,9 +303,11 @@ export default {
           if (res.code === 200) {
             this.$message.success('操作成功')
             this.loadData()
+          } else {
+            this.$message.error(res.message || '操作失败')
           }
         })
-      })
+      }).catch(() => {})
     },
     handleExport() {
       // 过滤空值参数

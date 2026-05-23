@@ -64,6 +64,26 @@
               <i class="el-icon-user"></i>
               <span>体验官管理</span>
             </el-menu-item>
+            <el-menu-item index="/sys-user">
+              <i class="el-icon-user-solid"></i>
+              <span>用户管理</span>
+            </el-menu-item>
+          </el-submenu>
+
+          <!-- 工作量核定 -->
+          <el-submenu index="workload">
+            <template slot="title">
+              <i class="el-icon-s-order"></i>
+              <span>工作量核定</span>
+            </template>
+            <el-menu-item index="/workload">
+              <i class="el-icon-s-management"></i>
+              <span>需求管理</span>
+            </el-menu-item>
+            <el-menu-item index="/workload/final-fill">
+              <i class="el-icon-edit"></i>
+              <span>最终工作量填写</span>
+            </el-menu-item>
           </el-submenu>
 
           <!-- 模型设置 -->
@@ -90,6 +110,21 @@
 
       <!-- 主内容区 -->
       <el-container>
+        <!-- 顶部用户切换栏 -->
+        <el-header style="height: 50px; line-height: 50px; background-color: #fff; border-bottom: 1px solid #e6e6e6; text-align: right; padding-right: 20px;">
+          <span style="margin-right: 10px; color: #606266; font-size: 14px;">
+            <i class="el-icon-user" style="margin-right: 5px;"></i>
+            当前身份：
+          </span>
+          <el-select v-model="currentUser" size="mini" style="width: 200px;" @change="handleUserChange">
+            <el-option
+              v-for="user in mockUsers"
+              :key="user.username"
+              :label="`${user.realName} (${user.roleLabel})`"
+              :value="`${user.username}|${user.role}`"
+            />
+          </el-select>
+        </el-header>
         <el-main class="app-main">
           <router-view />
         </el-main>
@@ -101,9 +136,43 @@
 <script>
 export default {
   name: 'App',
+  data() {
+    return {
+      currentUser: '',
+      mockUsers: [
+        { username: '张三', realName: '张三', role: 'product_manager', roleLabel: '产品经理' },
+        { username: '李四', realName: '李四', role: 'product_manager', roleLabel: '产品经理' },
+        { username: '王五', realName: '王五', role: 'product_manager', roleLabel: '产品经理' },
+        { username: 'dev_admin', realName: '开发管理员', role: 'dev_admin', roleLabel: '开发管理员' },
+        { username: 'sys_admin', realName: '系统管理员', role: 'sys_admin', roleLabel: '系统管理员' }
+      ]
+    }
+  },
+  created() {
+    // 初始化默认用户
+    const savedUsername = localStorage.getItem('yxtyg_username')
+    const savedRole = localStorage.getItem('yxtyg_role')
+    if (savedUsername && savedRole) {
+      this.currentUser = `${savedUsername}|${savedRole}`
+    } else {
+      this.currentUser = 'sys_admin|sys_admin'
+      localStorage.setItem('yxtyg_username', 'sys_admin')
+      localStorage.setItem('yxtyg_role', 'sys_admin')
+    }
+  },
   computed: {
     activeMenu() {
       return this.$route.path
+    }
+  },
+  methods: {
+    handleUserChange(val) {
+      const [username, role] = val.split('|')
+      localStorage.setItem('yxtyg_username', username)
+      localStorage.setItem('yxtyg_role', role)
+      this.$message.success(`已切换为：${username} (${role})`)
+      // 刷新页面使新身份生效
+      window.location.reload()
     }
   }
 }

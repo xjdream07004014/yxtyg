@@ -115,6 +115,8 @@ export default {
       getVectorStats().then(res => {
         if (res.code === 200) {
           this.stats = res.data || {}
+        } else {
+          this.$message.error(res.message || '操作失败')
         }
       })
     },
@@ -127,6 +129,8 @@ export default {
           // VectorMatchResultVO: { similarTickets: [...] }
           const data = res.data
           this.searchResults = (data && data.similarTickets) ? data.similarTickets : []
+        } else {
+          this.$message.error(res.message || '操作失败')
         }
       }).finally(() => {
         this.searchLoading = false
@@ -139,6 +143,8 @@ export default {
         if (res.code === 200) {
           this.$message.success('同步完成')
           this.loadStats()
+        } else {
+          this.$message.error(res.message || '操作失败')
         }
       }).finally(() => {
         this.syncLoading = false

@@ -109,7 +109,7 @@
 </template>
 
 <script>
-import { getExperimenterList, addExperimenter, updateExperimenter, deleteExperimenter, exportExperimenter } from '@/api/experimenter'
+import { getExperimenterList, addExperimenter, updateExperimenter, deleteExperimenter, exportExperimenter, setContact } from '@/api/experimenter'
 import { CITIES } from '@/utils/city'
 
 export default {
@@ -215,7 +215,7 @@ export default {
     // 切换接口人
     async handleToggleContact(row) {
       const newStatus = row.isContact === 1 ? 0 : 1
-      await updateExperimenter({ id: row.id, isContact: newStatus })
+      await setContact(row.id, newStatus)
       this.$message.success('操作成功')
       this.loadList()
     },
@@ -227,7 +227,7 @@ export default {
         await deleteExperimenter(row.id)
         this.$message.success('删除成功')
         this.loadList()
-      })
+      }).catch(() => {})
     },
     // 提交
     handleSubmit() {

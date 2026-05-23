@@ -28,8 +28,8 @@ public class DashboardServiceImpl implements DashboardService {
     private static final int DEMAND_STANDARD = 6;
     /** 评审参与达标标准 */
     private static final int REVIEW_STANDARD = 2;
-    /** 培训上报达标标准 */
-    private static final int TRAINING_STANDARD = 8;
+    /** 培训上报达标标准（覆盖人次） */
+    private static final int TRAINING_STANDARD = 50;
 
     @Autowired
     private DashboardMapper dashboardMapper;

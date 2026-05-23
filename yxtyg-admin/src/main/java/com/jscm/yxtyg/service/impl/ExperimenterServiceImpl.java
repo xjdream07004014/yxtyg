@@ -26,8 +26,11 @@ import java.io.IOException;
 import java.net.URLEncoder;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * 体验官服务实现类
@@ -44,6 +47,12 @@ public class ExperimenterServiceImpl extends ServiceImpl<ExperimenterMapper, Exp
     
     /** 邮箱正则 */
     private static final Pattern EMAIL_PATTERN = Pattern.compile("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    
+    /** 最大导出条数限制 */
+    private static final long MAX_EXPORT_SIZE = 50000;
+    
+    /** SQL LIMIT 1 常量 */
+    private static final String SQL_LIMIT_ONE = "LIMIT 1";
 
     @Autowired
     private ExperimenterLogService experimenterLogService;
@@ -114,7 +123,7 @@ public class ExperimenterServiceImpl extends ServiceImpl<ExperimenterMapper, Exp
         
         LambdaQueryWrapper<Experimenter> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(Experimenter::getName, name);
-        wrapper.last("LIMIT 1");
+        wrapper.last(SQL_LIMIT_ONE);
         Experimenter experimenter = this.getOne(wrapper);
         
         if (experimenter != null) {
@@ -129,6 +138,18 @@ public class ExperimenterServiceImpl extends ServiceImpl<ExperimenterMapper, Exp
     @Transactional(rollbackFor = Exception.class)
     public void saveExperimenter(Experimenter experimenter, String operator) {
         log.info("保存体验官，ID：{}，姓名：{}，手机号：{}，操作人：{}", experimenter.getId(), experimenter.getName(), experimenter.getPhone(), operator);
+        
+        // 验证地市必填
+        if (!StringUtils.hasText(experimenter.getCity())) {
+            log.warn("地市不能为空");
+            throw new BusinessException(400, "地市不能为空");
+        }
+        
+        // 验证姓名必填
+        if (!StringUtils.hasText(experimenter.getName())) {
+            log.warn("姓名不能为空");
+            throw new BusinessException(400, "姓名不能为空");
+        }
         
         // 验证姓名：必须是中文
         if (StringUtils.hasText(experimenter.getName())) {
@@ -294,6 +315,19 @@ public class ExperimenterServiceImpl extends ServiceImpl<ExperimenterMapper, Exp
         List<String> errorMessages = new ArrayList<>();
         List<Experimenter> successList = new ArrayList<>();
         
+        // 批量查询已有手机号（避免N+1查询）
+        List<String> phoneList = list.stream()
+                .map(ExperimenterExcelDTO::getPhone)
+                .filter(StringUtils::hasText)
+                .collect(Collectors.toList());
+        Map<String, Experimenter> existingPhoneMap = new HashMap<>();
+        if (!phoneList.isEmpty()) {
+            existingPhoneMap = this.list(new LambdaQueryWrapper<Experimenter>()
+                            .in(Experimenter::getPhone, phoneList))
+                    .stream().collect(Collectors.toMap(Experimenter::getPhone, e -> e, (a, b) -> a));
+            log.debug("批量预查询到{}个已有手机号", existingPhoneMap.size());
+        }
+        
         for (int i = 0; i < list.size(); i++) {
             ExperimenterExcelDTO dto = list.get(i);
             int rowNum = i + 2; // Excel行号从2开始（第1行是标题）
@@ -337,10 +371,8 @@ public class ExperimenterServiceImpl extends ServiceImpl<ExperimenterMapper, Exp
                     continue;
                 }
                 
-                // 检查手机号是否已存在
-                LambdaQueryWrapper<Experimenter> phoneWrapper = new LambdaQueryWrapper<>();
-                phoneWrapper.eq(Experimenter::getPhone, dto.getPhone());
-                Experimenter existByPhone = this.getOne(phoneWrapper);
+                // 检查手机号是否已存在（从批量查询缓存中获取）
+                Experimenter existByPhone = existingPhoneMap.get(dto.getPhone());
                 if (existByPhone != null) {
                     errorMessages.add(String.format("第%d行：手机号[%s]已存在，地市：%s，姓名：%s", 
                             rowNum, dto.getPhone(), existByPhone.getCity(), existByPhone.getName()));
@@ -420,9 +452,9 @@ public class ExperimenterServiceImpl extends ServiceImpl<ExperimenterMapper, Exp
             String fileName = URLEncoder.encode("体验官列表", "UTF-8").replaceAll("\\+", "%20");
             response.setHeader("Content-disposition", "attachment;filename*=utf-8''" + fileName + ".xlsx");
             
-            // 查询数据
+            // 查询数据（限制最大导出条数，防止OOM）
             queryDTO.setCurrent(1L);
-            queryDTO.setSize(Long.MAX_VALUE);
+            queryDTO.setSize(MAX_EXPORT_SIZE);
             PageResult<Experimenter> pageResult = this.queryPage(queryDTO);
             
             // 转换为导出DTO

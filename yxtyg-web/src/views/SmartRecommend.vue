@@ -121,6 +121,8 @@ export default {
           if (!this.recommendResult.recommendPersons || this.recommendResult.recommendPersons.length === 0) {
             this.$message.warning('未找到推荐处理人，请尝试向量搜索')
           }
+        } else {
+          this.$message.error(res.message || '操作失败')
         }
       }).finally(() => {
         this.recommendLoading = false

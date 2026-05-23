@@ -10,9 +10,14 @@ const service = axios.create({
   }
 })
 
-// 请求拦截器
+// 请求拦截器：注入用户身份请求头
 service.interceptors.request.use(
   config => {
+    // 从 localStorage 读取当前用户信息（模拟登录态）
+    const username = localStorage.getItem('yxtyg_username') || 'system'
+    const role = localStorage.getItem('yxtyg_role') || 'sys_admin'
+    config.headers['X-User-Name'] = encodeURIComponent(username)
+    config.headers['X-User-Role'] = encodeURIComponent(role)
     return config
   },
   error => {
@@ -24,6 +29,10 @@ service.interceptors.request.use(
 // 响应拦截器
 service.interceptors.response.use(
   response => {
+    // Blob 响应（文件下载）直接返回完整 response，便于调用方获取 headers
+    if (response.config.responseType === 'blob') {
+      return response
+    }
     const res = response.data
     if (res.code !== 200) {
       // 业务错误（非200），使用顶部通知框提示，3秒后消失

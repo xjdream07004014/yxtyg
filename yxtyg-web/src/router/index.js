@@ -67,6 +67,24 @@ const routes = [
     name: 'VectorSearch',
     component: () => import('../views/VectorSearch.vue'),
     meta: { title: '向量搜索' }
+  },
+  {
+    path: '/workload',
+    name: 'Workload',
+    component: () => import('../views/Workload.vue'),
+    meta: { title: '工作量核定' }
+  },
+  {
+    path: '/workload/final-fill',
+    name: 'WorkloadFinalFill',
+    component: () => import('../views/WorkloadFinalFill.vue'),
+    meta: { title: '最终工作量填写' }
+  },
+  {
+    path: '/sys-user',
+    name: 'SysUser',
+    component: () => import('../views/SysUser.vue'),
+    meta: { title: '用户管理' }
   }
 ]
 

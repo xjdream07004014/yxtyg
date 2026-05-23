@@ -56,4 +56,11 @@ public interface WorkOrderService extends IService<WorkOrder> {
      * @param ids 工单ID列表
      */
     void batchDeleteWorkOrder(java.util.List<Long> ids);
+
+    /**
+     * 查询去重的工单状态列表
+     *
+     * @return 状态列表
+     */
+    java.util.List<String> listStatusOptions();
 }

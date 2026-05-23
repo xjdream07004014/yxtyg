@@ -8,6 +8,7 @@ import com.jscm.yxtyg.dto.WorkOrderExcelDTO;
 import com.jscm.yxtyg.dto.WorkOrderQueryDTO;
 import com.jscm.yxtyg.entity.SolutionHistory;
 import com.jscm.yxtyg.entity.WorkOrder;
+import com.jscm.yxtyg.exception.BusinessException;
 import com.jscm.yxtyg.mapper.WorkOrderMapper;
 import com.jscm.yxtyg.service.SolutionHistoryService;
 import com.jscm.yxtyg.service.VectorStoreService;
@@ -28,6 +29,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -37,6 +40,11 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 public class WorkOrderServiceImpl extends ServiceImpl<WorkOrderMapper, WorkOrder> implements WorkOrderService {
+
+    /** 状态常量：关闭 */
+    private static final String STATUS_CLOSED = "关闭";
+    /** 状态常量：已回复 */
+    private static final String STATUS_REPLIED = "已回复";
 
     @Autowired
     private SolutionHistoryService solutionHistoryService;
@@ -81,7 +89,7 @@ public class WorkOrderServiceImpl extends ServiceImpl<WorkOrderMapper, WorkOrder
         }
 
         // 排序：优先展示非"关闭"和"已回复"的，然后按问题编号降序、地市排序
-        wrapper.last("ORDER BY CASE WHEN status = '关闭' THEN 2 WHEN status = '已回复' THEN 1 ELSE 0 END, order_no DESC, city ASC");
+        wrapper.last("ORDER BY CASE WHEN status = '" + STATUS_CLOSED + "' THEN 2 WHEN status = '" + STATUS_REPLIED + "' THEN 1 ELSE 0 END, order_no DESC, city ASC");
 
         Page<WorkOrder> page = new Page<>(queryDTO.getCurrent(), queryDTO.getSize());
         Page<WorkOrder> result = this.page(page, wrapper);
@@ -148,16 +156,29 @@ public class WorkOrderServiceImpl extends ServiceImpl<WorkOrderMapper, WorkOrder
         List<WorkOrderExcelDTO> dataList = parseResult.getSuccessList();
         log.info("解析完成，共{}条数据待处理", dataList.size());
 
+        // 批量查询已存在的工单（避免N+1查询）
+        List<String> orderNoList = dataList.stream().map(WorkOrderExcelDTO::getOrderNo).distinct().collect(Collectors.toList());
+        Map<String, WorkOrder> existingOrderMap = new HashMap<>();
+        if (!orderNoList.isEmpty()) {
+            // 由于需要按 updatedAt 取最新的一条，先批量查询所有匹配的工单
+            LambdaQueryWrapper<WorkOrder> batchWrapper = new LambdaQueryWrapper<>();
+            batchWrapper.in(WorkOrder::getOrderNo, orderNoList);
+            batchWrapper.orderByDesc(WorkOrder::getUpdatedAt);
+            List<WorkOrder> existingOrders = this.list(batchWrapper);
+            // 按 orderNo 分组，保留 updatedAt 最新的一条（因为已按 updatedAt 降序）
+            for (WorkOrder order : existingOrders) {
+                existingOrderMap.putIfAbsent(order.getOrderNo(), order);
+            }
+            log.debug("批量查询到{}个已有工单", existingOrderMap.size());
+        }
+
         for (WorkOrderExcelDTO dto : dataList) {
             try {
                 String orderNo = dto.getOrderNo();
                 String status = dto.getStatus();
 
-                // 查询是否存在相同流水号的工单
-                LambdaQueryWrapper<WorkOrder> wrapper = new LambdaQueryWrapper<>();
-                wrapper.eq(WorkOrder::getOrderNo, orderNo);
-                wrapper.orderByDesc(WorkOrder::getUpdatedAt).last("LIMIT 1");
-                WorkOrder existingOrder = this.getOne(wrapper, false);
+                // 从缓存Map中获取已有工单
+                WorkOrder existingOrder = existingOrderMap.get(orderNo);
 
                 if (existingOrder != null) {
                     if (!hasWorkOrderChanged(existingOrder, dto)) {
@@ -233,13 +254,14 @@ public class WorkOrderServiceImpl extends ServiceImpl<WorkOrderMapper, WorkOrder
     public void deleteWorkOrder(Long id) {
         log.info("删除工单，ID：{}", id);
         WorkOrder workOrder = this.getById(id);
+        if (workOrder == null) {
+            throw new BusinessException(400, "工单不存在");
+        }
         // 先删除关联的解决方案历史
         solutionHistoryService.deleteByWorkOrderId(id);
         // 再删除工单
         this.removeById(id);
-        if (workOrder != null) {
-            runAfterCommit(() -> vectorStoreService.removeByOrderNo(workOrder.getOrderNo()));
-        }
+        runAfterCommit(() -> vectorStoreService.removeByOrderNo(workOrder.getOrderNo()));
         log.info("删除工单成功，ID：{}", id);
     }
 
@@ -248,9 +270,7 @@ public class WorkOrderServiceImpl extends ServiceImpl<WorkOrderMapper, WorkOrder
     public void batchDeleteWorkOrder(List<Long> ids) {
         log.info("批量删除工单，共{}条", ids.size());
         List<WorkOrder> workOrders = this.listByIds(ids);
-        for (Long id : ids) {
-            solutionHistoryService.deleteByWorkOrderId(id);
-        }
+        solutionHistoryService.deleteByWorkOrderIds(ids);
         this.removeByIds(ids);
         runAfterCommit(() -> workOrders.forEach(item -> vectorStoreService.removeByOrderNo(item.getOrderNo())));
         log.info("批量删除工单成功");
@@ -278,6 +298,13 @@ public class WorkOrderServiceImpl extends ServiceImpl<WorkOrderMapper, WorkOrder
             historyList.forEach(h -> h.setWorkOrderId(workOrderId));
             solutionHistoryService.saveBatch(historyList);
         }
+    }
+
+    @Override
+    public List<String> listStatusOptions() {
+        List<String> statuses = baseMapper.selectDistinctStatus();
+        log.info("查询工单状态选项，共{}种", statuses.size());
+        return statuses;
     }
 
     private void runAfterCommit(Runnable runnable) {

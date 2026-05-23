@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
+import javax.validation.constraints.NotBlank;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
@@ -21,9 +22,11 @@ public class Experimenter implements Serializable {
     private Long id;
 
     /** 地市 */
+    @NotBlank(message = "地市不能为空")
     private String city;
 
     /** 姓名 */
+    @NotBlank(message = "姓名不能为空")
     private String name;
 
     /** 电话 */
